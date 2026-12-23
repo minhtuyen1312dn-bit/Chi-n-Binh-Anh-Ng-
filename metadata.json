@@ -1,0 +1,8 @@
+{
+  "name": "Chiến Binh Anh Ngữ",
+  "description": "Trò chơi ôn tập và thi đấu tiếng Anh theo phong cách chiến binh dựa trên các bài Sample Test ENG201, chinh phục huy chương qua từng vòng để trở thành Thủ lĩnh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
