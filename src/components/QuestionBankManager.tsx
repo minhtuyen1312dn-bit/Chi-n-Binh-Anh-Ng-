@@ -161,7 +161,7 @@ export function QuestionBankManager({
     resetForm();
     setIsCreating(false);
     setSourceFilter('CUSTOM');
-    setSaveNotice('Đã lưu câu hỏi mới vào bộ đề cục bộ trên trình duyệt.');
+    setSaveNotice('Đã lưu câu hỏi mới vào tài khoản Gmail của bạn.');
     window.setTimeout(() => setSaveNotice(''), 4000);
   };
 
@@ -175,7 +175,7 @@ export function QuestionBankManager({
           </h1>
           <p className="text-sm text-slate-600 mt-1">
             Toàn bộ câu hỏi giữ nguyên nội dung tiếng Anh gốc (không dịch nghĩa). Giảng viên có thể
-            bật/tắt câu hỏi hoặc thêm câu mới lưu tạm trên trình duyệt.
+            bật/tắt câu hỏi hoặc thêm câu mới được lưu đồng bộ theo tài khoản Gmail.
           </p>
         </div>
 

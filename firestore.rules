@@ -1,0 +1,293 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Safety Net — default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== Global Helpers ====================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ==================== Validation Blueprints ====================
+    function isValidStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 200));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'photoURL',
+          'disabledQuestionIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'photoURL',
+          'disabledQuestionIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.email == request.auth.token.email
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && data.photoURL is string
+        && data.photoURL.size() <= 500
+        && isValidStringList(data.disabledQuestionIds, 250)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomQuestion(data, userId, questionId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'sourceLabel',
+          'numberLabel',
+          'type',
+          'instruction',
+          'prompt',
+          'dialogueLine',
+          'rewritePrefix',
+          'optionA',
+          'optionB',
+          'optionC',
+          'optionD',
+          'correctOption',
+          'acceptedAnswers',
+          'displayAnswer',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'sourceLabel',
+          'numberLabel',
+          'type',
+          'instruction',
+          'prompt',
+          'dialogueLine',
+          'rewritePrefix',
+          'optionA',
+          'optionB',
+          'optionC',
+          'optionD',
+          'correctOption',
+          'acceptedAnswers',
+          'displayAnswer',
+          'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == questionId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.sourceLabel is string
+        && data.sourceLabel.size() >= 1
+        && data.sourceLabel.size() <= 60
+        && data.numberLabel is string
+        && data.numberLabel.size() >= 1
+        && data.numberLabel.size() <= 40
+        && data.type in ['mcq', 'written']
+        && data.instruction is string
+        && data.instruction.size() <= 240
+        && data.prompt is string
+        && data.prompt.size() >= 8
+        && data.prompt.size() <= 600
+        && data.dialogueLine is string
+        && data.dialogueLine.size() <= 400
+        && data.rewritePrefix is string
+        && data.rewritePrefix.size() <= 200
+        && data.optionA is string
+        && data.optionA.size() <= 240
+        && data.optionB is string
+        && data.optionB.size() <= 240
+        && data.optionC is string
+        && data.optionC.size() <= 240
+        && data.optionD is string
+        && data.optionD.size() <= 240
+        && data.correctOption in ['', 'A', 'B', 'C', 'D']
+        && isValidStringList(data.acceptedAnswers, 10)
+        && (
+          (data.type == 'mcq' && data.correctOption in ['A', 'B', 'C', 'D'] && data.optionA.size() >= 1 && data.optionB.size() >= 1 && data.optionC.size() >= 1 && data.optionD.size() >= 1)
+          ||
+          (data.type == 'written' && data.acceptedAnswers.size() >= 1)
+        )
+        && data.displayAnswer is string
+        && data.displayAnswer.size() >= 1
+        && data.displayAnswer.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMatchHistory(data, userId, matchId) {
+      return data.keys().hasAll([
+          'id',
+          'ownerId',
+          'playedAt',
+          'mode',
+          'leaderName',
+          'leaderEmblem',
+          'leaderScore',
+          'totalWarriors',
+          'sourcesUsed',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerId',
+          'playedAt',
+          'mode',
+          'leaderName',
+          'leaderEmblem',
+          'leaderScore',
+          'totalWarriors',
+          'sourcesUsed',
+          'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == matchId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.playedAt is string
+        && data.playedAt.size() >= 1
+        && data.playedAt.size() <= 60
+        && data.mode in ['versus', 'solo']
+        && data.leaderName is string
+        && data.leaderName.size() >= 1
+        && data.leaderName.size() <= 60
+        && data.leaderEmblem in ['lion', 'eagle', 'wolf', 'phoenix', 'dragon', 'shield']
+        && data.leaderScore is number
+        && data.leaderScore >= 0
+        && data.leaderScore <= 1000000
+        && data.totalWarriors is number
+        && data.totalWarriors >= 1
+        && data.totalWarriors <= 6
+        && isValidStringList(data.sourcesUsed, 10)
+        && data.createdAt is timestamp;
+    }
+
+    // ==================== Collection Rules ====================
+    match /users/{userId} {
+      // PII Isolation: strictly owner-only get; listing users is forbidden
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Sync Google profile metadata on sign-in
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL', 'updatedAt'])
+          ||
+          // Action 2: Update disabled question IDs preferences
+          incoming().diff(existing()).affectedKeys().hasOnly(['disabledQuestionIds', 'updatedAt'])
+        );
+
+      allow delete: if false;
+
+      // Subcollection: Custom English Questions
+      match /customQuestions/{questionId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(questionId)
+          && existing().ownerId == request.auth.uid
+          && parentUserExists(userId);
+
+        allow list: if isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(questionId)
+          && isValidCustomQuestion(incoming(), userId, questionId)
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(questionId)
+          && existing().ownerId == request.auth.uid
+          && parentUserExists(userId);
+      }
+
+      // Subcollection: Match History & Crowned Thủ Lĩnh Records
+      match /matchHistory/{matchId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(matchId)
+          && existing().ownerId == request.auth.uid
+          && parentUserExists(userId);
+
+        allow list: if isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(matchId)
+          && isValidMatchHistory(incoming(), userId, matchId)
+          && incoming().createdAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(matchId)
+          && existing().ownerId == request.auth.uid
+          && parentUserExists(userId);
+      }
+    }
+  }
+}

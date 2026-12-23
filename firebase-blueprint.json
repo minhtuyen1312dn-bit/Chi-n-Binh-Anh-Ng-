@@ -1,0 +1,271 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and question bank visibility preferences for Chiến Binh Anh Ngữ.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the signed-in Gmail user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified Gmail address of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Display name from Google account."
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Profile avatar URL from Google account."
+        },
+        "disabledQuestionIds": {
+          "type": "array",
+          "description": "List of built-in or custom question IDs disabled by the instructor (max 250)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "photoURL",
+        "disabledQuestionIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomQuestion": {
+      "title": "CustomQuestion",
+      "description": "Custom English multiple-choice or written grammar question created by an authenticated instructor.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique question document identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who created this question."
+        },
+        "sourceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display source label."
+        },
+        "numberLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Question sequence label."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["mcq", "written"],
+          "description": "Question format: multiple-choice or written grammar."
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Optional English instruction for written grammar questions."
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 600,
+          "description": "English question prompt (untranslated)."
+        },
+        "dialogueLine": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Optional second speaker dialogue line in English."
+        },
+        "rewritePrefix": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional sentence rewrite starter in English."
+        },
+        "optionA": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Option A text in English."
+        },
+        "optionB": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Option B text in English."
+        },
+        "optionC": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Option C text in English."
+        },
+        "optionD": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Option D text in English."
+        },
+        "correctOption": {
+          "type": "string",
+          "enum": ["", "A", "B", "C", "D"],
+          "description": "Correct answer letter for MCQ questions, empty string for written questions."
+        },
+        "acceptedAnswers": {
+          "type": "array",
+          "description": "Accepted English written answers (max 10)."
+        },
+        "displayAnswer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Canonical English answer displayed for review."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when question was created."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "sourceLabel",
+        "numberLabel",
+        "type",
+        "instruction",
+        "prompt",
+        "dialogueLine",
+        "rewritePrefix",
+        "optionA",
+        "optionB",
+        "optionC",
+        "optionD",
+        "correctOption",
+        "acceptedAnswers",
+        "displayAnswer",
+        "createdAt"
+      ]
+    },
+    "MatchHistoryEntry": {
+      "title": "MatchHistoryEntry",
+      "description": "Completed 3-round tournament record crowning a Commander (Thủ Lĩnh).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique match record identifier."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who hosted or played the match."
+        },
+        "playedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Formatted Vietnamese match completion timestamp."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["versus", "solo"],
+          "description": "Match mode: versus or solo."
+        },
+        "leaderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Name of the crowned Commander (Thủ Lĩnh)."
+        },
+        "leaderEmblem": {
+          "type": "string",
+          "enum": ["lion", "eagle", "wolf", "phoenix", "dragon", "shield"],
+          "description": "Heraldic emblem ID of the winning warrior."
+        },
+        "leaderScore": {
+          "type": "number",
+          "description": "Final total score of the crowned leader."
+        },
+        "totalWarriors": {
+          "type": "number",
+          "description": "Number of participating warriors (1 to 6)."
+        },
+        "sourcesUsed": {
+          "type": "array",
+          "description": "List of sample test source labels used in the match (max 10)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the match record was saved."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "playedAt",
+        "mode",
+        "leaderName",
+        "leaderEmblem",
+        "leaderScore",
+        "totalWarriors",
+        "sourcesUsed",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and disabled question preferences, accessible strictly by the authenticated owner."
+    },
+    "/users/{userId}/customQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/CustomQuestion" },
+      "description": "Instructor-authored custom English questions scoped to their user profile."
+    },
+    "/users/{userId}/matchHistory/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchHistoryEntry" },
+      "description": "Completed tournament history and crowned Thủ Lĩnh records scoped to the user."
+    }
+  }
+}

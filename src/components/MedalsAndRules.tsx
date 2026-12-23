@@ -56,7 +56,7 @@ export function MedalsHall({ history, onClearHistory }: MedalsHallProps) {
               Lịch sử Thủ Lĩnh đã đăng quang ({history.length} trận)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Lưu tạm trên trình duyệt hiện tại để theo dõi kết quả các lượt thi đấu trong buổi học.
+              Lưu đồng bộ theo tài khoản Gmail đang đăng nhập để theo dõi kết quả các lượt thi đấu.
             </p>
           </div>
           {history.length > 0 && (
@@ -66,7 +66,7 @@ export function MedalsHall({ history, onClearHistory }: MedalsHallProps) {
               className="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:text-red-700 hover:border-red-300 hover:bg-red-50 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              Xóa lịch sử cục bộ
+              Xóa lịch sử trận đấu
             </button>
           )}
         </div>
